@@ -24,7 +24,7 @@ Primary focus: XRP, XLM, HBAR and XDC. BTC, ETH and SOL are supported as additio
 |---|---|
 | Next.js dashboard foundation | Implemented |
 | Signal payload validation | Implemented |
-| TradingView webhook endpoint | Implemented; needs configured secret and compatible gateway/header delivery |
+| TradingView webhook endpoint | Implemented; native tokenized-URL route and header-authenticated route; requires configured secret and Neon database |
 | Neon persistence adapter and schema | Implemented; database not provisioned |
 | Deterministic REFLEX calculation | Implemented as a pure calculation primitive |
 | Chronological replay primitive | Implemented |
