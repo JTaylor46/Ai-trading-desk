@@ -1,0 +1,48 @@
+//@version=6
+indicator("AI Trading Desk — Confirmed Signal Payload", overlay=true, max_labels_count=500)
+
+// This is a configurable starter indicator, not a validated profitable strategy.
+// Alert delivery must be configured with a secret header at the receiving gateway.
+// Never place credentials inside the alert message.
+
+fastLen = input.int(21, "Fast EMA", minval=1)
+slowLen = input.int(55, "Slow EMA", minval=2)
+rsiLen = input.int(14, "RSI length", minval=2)
+atrLen = input.int(14, "ATR length", minval=2)
+longThreshold = input.float(65, "LONG threshold", minval=0, maxval=100)
+shortThreshold = input.float(65, "SHORT threshold", minval=0, maxval=100)
+strategyId = input.string("baseline-v1", "Strategy ID")
+indicatorVersion = "0.1.0"
+
+fastEma = ta.ema(close, fastLen)
+slowEma = ta.ema(close, slowLen)
+rsi = ta.rsi(close, rsiLen)
+[macdLine, macdSignal, macdHist] = ta.macd(close, 12, 26, 9)
+atr = ta.atr(atrLen)
+volAvg = ta.sma(volume, 20)
+
+trendLong = fastEma > slowEma
+trendShort = fastEma < slowEma
+momentumLong = rsi > 50 and macdHist > 0
+momentumShort = rsi < 50 and macdHist < 0
+volumeConfirmed = volume > volAvg
+
+longScore = (trendLong ? 40 : 0) + (momentumLong ? 35 : 0) + (volumeConfirmed ? 15 : 0) + (rsi > 55 ? 10 : 0)
+shortScore = (trendShort ? 40 : 0) + (momentumShort ? 35 : 0) + (volumeConfirmed ? 15 : 0) + (rsi < 45 ? 10 : 0)
+
+direction = longScore >= longThreshold and longScore > shortScore ? "LONG" : shortScore >= shortThreshold and shortScore > longScore ? "SHORT" : "WAIT"
+entry = close
+stop = direction == "LONG" ? entry - atr * 1.5 : direction == "SHORT" ? entry + atr * 1.5 : na
+risk = math.abs(entry - stop)
+tp1 = direction == "LONG" ? entry + risk * 1.5 : direction == "SHORT" ? entry - risk * 1.5 : na
+tp2 = direction == "LONG" ? entry + risk * 3.0 : direction == "SHORT" ? entry - risk * 3.0 : na
+
+plot(fastEma, "Fast EMA", color=color.aqua)
+plot(slowEma, "Slow EMA", color=color.orange)
+plotshape(barstate.isconfirmed and direction == "LONG", title="LONG", style=shape.labelup, location=location.belowbar, color=color.green, text="LONG")
+plotshape(barstate.isconfirmed and direction == "SHORT", title="SHORT", style=shape.labeldown, location=location.abovebar, color=color.red, text="SHORT")
+
+if barstate.isconfirmed
+    eventId = syminfo.tickerid + "-" + timeframe.period + "-" + str.tostring(time)
+    payload = '{"eventId":"' + eventId + '","schemaVersion":"1.0","indicatorVersion":"' + indicatorVersion + '","strategyId":"' + strategyId + '","symbol":"' + syminfo.basecurrency + '","timeframe":"' + timeframe.period + '","candleTime":"' + str.format_time(time_close, "yyyy-MM-dd'T'HH:mm:ss'Z'", "UTC") + '","confirmed":true,"direction":"' + direction + '","longScore":' + str.tostring(longScore) + ',"shortScore":' + str.tostring(shortScore) + ',"entry":' + str.tostring(entry) + ',"stopLoss":' + str.tostring(stop) + ',"takeProfit1":' + str.tostring(tp1) + ',"takeProfit2":' + str.tostring(tp2) + ',"atr":' + str.tostring(atr) + ',"indicators":{"rsi":' + str.tostring(rsi) + ',"macdHist":' + str.tostring(macdHist) + ',"fastEma":' + str.tostring(fastEma) + ',"slowEma":' + str.tostring(slowEma) + '}}'
+    alert(payload, alert.freq_once_per_bar_close)
