@@ -1,7 +1,7 @@
 # Build guide
 
 ## Prerequisites
-Install Node.js 20.9+ and npm. Create a dedicated Neon PostgreSQL project for this application; do not reuse the CVE-Hunter database.
+Install Node.js 22 and npm (the repository pins major version 22 in .nvmrc). Create a dedicated Neon PostgreSQL project for this application; do not reuse the CVE-Hunter database.
 
 ## Local development
 ```bash
