@@ -26,7 +26,7 @@ npm run build
 Do not migrate until the target database and environment are verified.
 
 ## Configure TradingView
-Set TRADINGVIEW_WEBHOOK_SECRET in the server environment. Configure the TradingView alert to send the Pine Script JSON payload to /api/webhooks/tradingview. The endpoint currently expects the secret in x-tradingview-secret. Verify that your TradingView delivery method supports this header before enabling alerts; otherwise put a compatible authenticated gateway in front. Never put the secret in Pine source or alert JSON.
+Set TRADINGVIEW_WEBHOOK_SECRET in the server environment. Configure the TradingView alert webhook URL as https://YOUR-DEPLOYMENT/api/webhooks/tradingview/YOUR_SECRET_TOKEN, where the final path segment exactly matches the configured secret. TradingView sends the JSON message as the POST body and does not offer custom headers in its webhook configuration. Keep the URL private, restrict ingress to TradingView's published source IPs at the WAF where supported, and avoid logging full request paths. Never put the secret in Pine source or the alert JSON body.
 
 ## Verify
 - GET /api/health reports configured integration flags.
