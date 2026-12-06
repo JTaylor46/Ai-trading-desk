@@ -1,0 +1,3 @@
+import { describe, expect, it } from "vitest";
+import { runChronologicalReplay } from "./engine";
+describe("chronological replay",()=>{it("exposes only current and historical candles",()=>{const candles=[{timestamp:3000,open:3,high:4,low:2,close:3,volume:30},{timestamp:1000,open:1,high:2,low:0,close:1,volume:10},{timestamp:2000,open:2,high:3,low:1,close:2,volume:20}];const result=runChronologicalReplay(candles,({visibleHistory})=>({count:visibleHistory.length,latest:visibleHistory.at(-1)?.timestamp}));expect(result.map(x=>x.result.count)).toEqual([1,2,3]);expect(result.map(x=>x.result.latest)).toEqual([1000,2000,3000]);});});
