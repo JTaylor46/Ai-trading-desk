@@ -14,10 +14,14 @@ npm run dev
 Open http://localhost:3000. The dashboard runs without external credentials.
 
 ## Configure Neon
-Set DATABASE_URL in .env.local to the Neon pooled connection string for runtime use. Use a direct connection for migrations.
+Set DATABASE_URL in .env.local to the Neon pooled connection string for runtime use. Set DATABASE_URL_UNPOOLED to the direct (non-pooled) Neon connection string for migrations. Drizzle loads .env.local and prefers DATABASE_URL_UNPOOLED for migration commands. Set SIGNALS_READ_TOKEN to a separate high-entropy secret before using the private signals API.
 ```bash
 npm run db:generate
 npm run db:migrate
+npm run typecheck
+npm run lint
+npm run test
+npm run build
 ```
 Do not migrate until the target database and environment are verified.
 
