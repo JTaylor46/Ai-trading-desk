@@ -19,6 +19,9 @@ export async function POST(request: NextRequest) {
   const received = request.headers.get("x-tradingview-secret") ?? "";
   if (!safeSecretMatch(received, expected)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
+  const contentLength = Number(request.headers.get("content-length") ?? "0");
+  if (contentLength > 32_768) return NextResponse.json({ error: "Payload too large" }, { status: 413 });
+
   const body = await request.json().catch(() => null);
   const parsed = signalSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "Invalid signal payload", issues: parsed.error.flatten() }, { status: 400 });
