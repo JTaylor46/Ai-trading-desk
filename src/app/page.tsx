@@ -1,4 +1,5 @@
 import { Activity, ArrowDownRight, ArrowUpRight, Bot, ChartNoAxesCombined, CircleDot, ShieldCheck, Waves } from "lucide-react";
+import { SignOutButton } from "@/components/sign-out-button";
 
 const assets = [
   { ticker: "XRP", name: "XRP Ledger", score: "—", direction: "WAIT", note: "Awaiting market feed" },
@@ -19,7 +20,7 @@ export default function Dashboard() {
           <div className="rounded-xl border border-lime-300/30 bg-lime-300/10 p-3 text-lime-200"><ChartNoAxesCombined size={24} /></div>
           <div><p className="text-xl font-semibold tracking-tight">AI Trading Desk</p><p className="muted text-xs">Signal intelligence · Risk control · Replay</p></div>
         </div>
-        <div className="flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-300/10 px-3 py-2 text-xs text-amber-200"><CircleDot size={9} /> PAPER / RESEARCH MODE</div>
+        <div className="flex items-center gap-3"><div className="flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-300/10 px-3 py-2 text-xs text-amber-200"><CircleDot size={9} /> PAPER / RESEARCH MODE</div><SignOutButton /></div>
       </header>
 
       <section className="py-8">
