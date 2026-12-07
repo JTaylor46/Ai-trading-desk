@@ -76,7 +76,7 @@ export function TradingControls(){
     <button disabled={btBusy} className="col-span-2 rounded-lg bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-950 disabled:opacity-50">{btBusy?"Running…":"Run backtest"}</button>
    </form>
    {btStatus&&<p className={`mt-3 text-xs ${btStatus.error?"text-rose-300":"text-lime-200"}`}>{btStatus.message}</p>}
-   {btResult&&<div className="mt-4 grid grid-cols-2 gap-2 text-xs"><p>Return <strong>{btResult.returnPct.toFixed(2)}%</strong></p><p>Max drawdown <strong>{btResult.maxDrawdownPct.toFixed(2)}%</strong></p><p>Win rate <strong>{btResult.winRate.toFixed(1)}%</strong></p><p>Profit factor <strong>{Number.isFinite(btResult.profitFactor)?btResult.profitFactor.toFixed(2):"∞"}</strong></p></div>}
+   {btResult&&<div className="mt-4 grid grid-cols-2 gap-2 text-xs"><p>Return <strong>{btResult.returnPct.toFixed(2)}%</strong></p><p>Max drawdown <strong>{btResult.maxDrawdownPct.toFixed(2)}%</strong></p><p>Win rate <strong>{btResult.winRate.toFixed(1)}%</strong></p><p>Profit factor <strong>{btResult.profitFactor!==null&&Number.isFinite(btResult.profitFactor)?btResult.profitFactor.toFixed(2):"∞"}</strong></p></div>}
   </div>
  </section>;
 }
