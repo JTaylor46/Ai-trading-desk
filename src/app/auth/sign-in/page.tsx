@@ -1,7 +1,9 @@
 "use client";
 import { FormEvent,useState } from "react";
+import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth/client";
 export default function SignInPage(){
+ const router=useRouter();
  const [email,setEmail]=useState(""),[otp,setOtp]=useState(""),[sent,setSent]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(""),[message,setMessage]=useState("");
  async function sendCode(event:FormEvent<HTMLFormElement>){
   event.preventDefault();setBusy(true);setError("");setMessage("");
@@ -17,7 +19,7 @@ export default function SignInPage(){
   try{
    const result=await authClient.signIn.emailOtp({email,otp});
    if(result.error)setError(result.error.message??"Sign-in failed");
-   else window.location.assign("/");
+   else router.push("/");
   }catch{setError("The code could not be verified. Request a new code and try again.");}
   finally{setBusy(false);}
  }
