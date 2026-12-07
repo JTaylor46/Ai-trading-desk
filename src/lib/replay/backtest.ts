@@ -8,8 +8,15 @@ export type BacktestResult={finalEquity:number;returnPct:number;maxDrawdownPct:n
 export function runBacktest(candles:ReplayCandle[],config:BacktestConfig,evaluate:(history:ReplayCandle[])=>StrategyIntent):BacktestResult {
   if(candles.length<3) throw new Error("At least three candles are required");
   if(!Number.isFinite(config.initialEquity)||config.initialEquity<=0) throw new Error("Initial equity must be positive");
+  if(!Number.isFinite(config.riskPerTradePct)||config.riskPerTradePct<=0||config.riskPerTradePct>5) throw new Error("Risk per trade must be between 0 and 5 percent");
+  if(!Number.isFinite(config.feeBps)||config.feeBps<0||config.feeBps>1000||!Number.isFinite(config.slippageBps)||config.slippageBps<0||config.slippageBps>1000) throw new Error("Fee and slippage assumptions must be between 0 and 1,000 bps");
+  if(config.minConfidence!==undefined&&(!Number.isFinite(config.minConfidence)||config.minConfidence<0||config.minConfidence>1)) throw new Error("Minimum confidence must be between 0 and 1");
   const ordered=[...candles].sort((a,b)=>a.timestamp-b.timestamp);
-  for(let i=1;i<ordered.length;i++) if(ordered[i].timestamp<=ordered[i-1].timestamp) throw new Error("Candle timestamps must be unique and increasing");
+  for(let i=0;i<ordered.length;i++){
+    const x=ordered[i];
+    if([x.timestamp,x.open,x.high,x.low,x.close,x.volume].some(v=>!Number.isFinite(v))||x.high<Math.max(x.open,x.close)||x.low>Math.min(x.open,x.close)||x.volume<0) throw new Error("Invalid OHLCV candle data");
+    if(i>0&&x.timestamp<=ordered[i-1].timestamp) throw new Error("Candle timestamps must be unique and increasing");
+  }
   let equity=config.initialEquity,peak=equity,maxDd=0;
   let position:{side:"long"|"short";entry:number;entryTime:number;qty:number;stop:number;target:number;entryFee:number}|null=null;
   let pending:StrategyIntent|null=null;
@@ -51,6 +58,7 @@ export function runBacktest(candles:ReplayCandle[],config:BacktestConfig,evaluat
     curve.push({timestamp:c.timestamp,equity});
   }
   if(position)closePosition(ordered[ordered.length-1],ordered[ordered.length-1].close,"end_of_data");
+  if(curve.length){curve[curve.length-1].equity=equity;peak=Math.max(peak,equity);maxDd=Math.max(maxDd,(peak-equity)/peak);}
   const wins=trades.filter(t=>t.pnl>0),grossWin=wins.reduce((s,t)=>s+t.pnl,0),grossLoss=Math.abs(trades.filter(t=>t.pnl<0).reduce((s,t)=>s+t.pnl,0));
   return {finalEquity:equity,returnPct:(equity/config.initialEquity-1)*100,maxDrawdownPct:maxDd*100,winRate:trades.length?wins.length/trades.length*100:0,profitFactor:grossLoss?grossWin/grossLoss:grossWin?Infinity:0,trades,equityCurve:curve,candleCount:ordered.length};
 }
