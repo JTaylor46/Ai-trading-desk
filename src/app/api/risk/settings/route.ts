@@ -30,7 +30,15 @@ export async function PATCH(request:NextRequest){
  if(!current)return NextResponse.json({error:"Risk settings not initialized"},{status:409});
  const next={...current,...parsed.data};
  if(Number(next.maxPositionPct)>Number(next.maxGrossExposurePct)||Number(next.maxSymbolExposurePct)>Number(next.maxGrossExposurePct))return NextResponse.json({error:"Position and symbol exposure caps cannot exceed gross exposure cap"},{status:400});
- await db.update(riskSettings).set({...parsed.data,updatedAt:new Date()}).where(eq(riskSettings.accountId,accountId));
+ const update={
+  ...(parsed.data.maxPositionPct!==undefined?{maxPositionPct:String(parsed.data.maxPositionPct)}:{}),
+  ...(parsed.data.maxGrossExposurePct!==undefined?{maxGrossExposurePct:String(parsed.data.maxGrossExposurePct)}:{}),
+  ...(parsed.data.maxDailyLossPct!==undefined?{maxDailyLossPct:String(parsed.data.maxDailyLossPct)}:{}),
+  ...(parsed.data.maxDrawdownPct!==undefined?{maxDrawdownPct:String(parsed.data.maxDrawdownPct)}:{}),
+  ...(parsed.data.maxConcurrentPositions!==undefined?{maxConcurrentPositions:parsed.data.maxConcurrentPositions}:{}),
+  ...(parsed.data.maxSymbolExposurePct!==undefined?{maxSymbolExposurePct:String(parsed.data.maxSymbolExposurePct)}:{})
+ };
+ await db.update(riskSettings).set({...update,updatedAt:new Date()}).where(eq(riskSettings.accountId,accountId));
  await db.insert(auditEvents).values({id:randomUUID(),eventType:"REFLEX_RISK_SETTINGS_UPDATED",actor:gate.user.id,entityId:accountId,details:parsed.data});
  const updated=(await db.select().from(riskSettings).where(eq(riskSettings.accountId,accountId)).limit(1))[0];
  return NextResponse.json({updated:true,settings:updated});
