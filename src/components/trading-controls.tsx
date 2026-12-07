@@ -15,7 +15,7 @@ export function TradingControls(){
   try{const [a,k]=await Promise.all([fetch("/api/portfolio/accounts"),fetch("/api/risk/kill-switch")]);if(a.ok){const j=await a.json();setAccounts(j.accounts??[]);}if(k.ok){const j=await k.json();setSwitchOn(Boolean(j.killSwitch?.enabled));}}
   finally{setLoading(false);}
  }
- useEffect(()=>{void refresh();},[]);
+ useEffect(()=>{let active=true;void (async()=>{try{const [a,k]=await Promise.all([fetch("/api/portfolio/accounts"),fetch("/api/risk/kill-switch")]);const [aj,kj]=await Promise.all([a.ok?a.json():Promise.resolve({accounts:[]}),k.ok?k.json():Promise.resolve({killSwitch:{enabled:false}})]);if(active){setAccounts(aj.accounts??[]);setSwitchOn(Boolean(kj.killSwitch?.enabled));}}finally{if(active)setLoading(false);}})();return()=>{active=false;};},[]);
  async function syncMarket(){
   setSyncBusy(true);setSyncStatus(null);
   try{const r=await fetch(`/api/market/candles?symbol=${symbol}&interval=${interval}&limit=500`);const j=await r.json();if(!r.ok)throw new Error(j.error??"Market sync failed");setSyncStatus({message:`Stored ${j.received} closed candles for ${j.symbol} · ${j.pair}. Total stored: ${j.stored}.`,error:false});}
