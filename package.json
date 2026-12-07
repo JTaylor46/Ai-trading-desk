@@ -35,5 +35,8 @@
     "tailwindcss": "latest",
     "typescript": "latest",
     "vitest": "latest"
+  },
+  "engines": {
+    "node": "22.x"
   }
 }
