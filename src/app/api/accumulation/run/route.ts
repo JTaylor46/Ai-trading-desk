@@ -19,7 +19,7 @@ export async function POST(request:NextRequest){
  try{
   const allocations=plans.map(p=>({symbol:p.symbol,targetWeightPct:Number(p.targetWeightPct),price:priceMap.get(p.symbol)??0}));
   const proposal=planAccumulation(amount,allocations);
-  const records=proposal.map(p=>({id:randomUUID(),planId:plans.find(x=>x.symbol===p.symbol)!.id,symbol:p.symbol,amount:String(p.amount),units:String(p.units),executionPrice:String(p.price),status:"planned"} as const));
+  const records=proposal.map(p=>({id:randomUUID(),planId:plans.find(x=>x.symbol===p.symbol)!.id,symbol:p.symbol,amount:String(p.amount),units:String(p.units),executionPrice:String(p.price),status:"planned"}));
   await db.insert(accumulationContributions).values(records);
   return NextResponse.json({created:true,mode:"paper",status:"planned_for_review",contributions:proposal,execution:"No purchase is made automatically. Review and approve each paper contribution."},{status:201});
  }catch(error){return NextResponse.json({error:error instanceof Error?error.message:"Unable to plan accumulation"},{status:422});}
