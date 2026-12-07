@@ -78,6 +78,7 @@ Do not commit secrets, API keys, database URLs, portfolio data or webhook URLs.
 | POST /api/accumulation/plans | Session | Configure long-term allocation targets |
 | POST /api/accumulation/run | Session | Calculate contribution proposals; no automatic fill |
 | POST /api/backtests | Session | Run a stored-candle SMA baseline backtest |
+| GET/PATCH /api/risk/settings | Session | Read and update bounded REFLEX limits |
 | GET/POST /api/risk/kill-switch | Session | Read or operate the global paper-trading kill switch |
 
 ## Market data and backtesting
