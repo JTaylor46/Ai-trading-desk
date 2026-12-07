@@ -1,4 +1,6 @@
 import { Activity, ArrowDownRight, ArrowUpRight, Bot, ChartNoAxesCombined, CircleDot, ShieldCheck, Waves } from "lucide-react";
+import { SignOutButton } from "@/components/sign-out-button";
+import { TradingControls } from "@/components/trading-controls";
 
 const assets = [
   { ticker: "XRP", name: "XRP Ledger", score: "—", direction: "WAIT", note: "Awaiting market feed" },
@@ -19,12 +21,12 @@ export default function Dashboard() {
           <div className="rounded-xl border border-lime-300/30 bg-lime-300/10 p-3 text-lime-200"><ChartNoAxesCombined size={24} /></div>
           <div><p className="text-xl font-semibold tracking-tight">AI Trading Desk</p><p className="muted text-xs">Signal intelligence · Risk control · Replay</p></div>
         </div>
-        <div className="flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-300/10 px-3 py-2 text-xs text-amber-200"><CircleDot size={9} /> PAPER / RESEARCH MODE</div>
+        <div className="flex items-center gap-3"><div className="flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-300/10 px-3 py-2 text-xs text-amber-200"><CircleDot size={9} /> PAPER / RESEARCH MODE</div><SignOutButton /></div>
       </header>
 
       <section className="py-8">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <div><p className="muted text-xs uppercase tracking-[.2em]">Command centre</p><h1 className="mt-2 text-3xl font-semibold md:text-4xl">Market operations</h1><p className="muted mt-2 max-w-2xl text-sm">A transparent view of market signals, agent decisions and portfolio risk. Live feeds are not connected yet.</p></div>
+          <div><p className="muted text-xs uppercase tracking-[.2em]">Command centre</p><h1 className="mt-2 text-3xl font-semibold md:text-4xl">Market operations</h1><p className="muted mt-2 max-w-2xl text-sm">A transparent view of market signals, agent decisions and portfolio risk. Use the controls below to sync verified market candles and initialize separate paper ledgers.</p></div>
           <div className="muted flex items-center gap-2 text-xs"><Activity size={15} /> System initialized · Data feed disconnected</div>
         </div>
       </section>
@@ -35,6 +37,8 @@ export default function Dashboard() {
         <Metric label="BRAIN decisions" value="0" detail="Agent provider not configured" />
         <Metric label="REFLEX risk checks" value="READY" detail="Deterministic rules available in code" />
       </section>
+
+      <TradingControls />
 
       <section className="mt-7 grid gap-5 xl:grid-cols-[1.5fr_1fr]">
         <div className="panel p-5">
@@ -64,12 +68,12 @@ export default function Dashboard() {
         <div className="panel p-5">
           <div className="flex items-center gap-2"><ArrowUpRight className="text-lime-200" size={19} /><h2 className="font-semibold">Active trading engine</h2></div>
           <p className="muted mt-3 text-sm">Signal-driven paper trading, stop-loss validation, targets and portfolio exposure controls.</p>
-          <p className="mt-5 text-xs text-slate-400">Status: awaiting signal ingestion</p>
+          <p className="mt-5 text-xs text-slate-400">Status: awaiting TradingView signal</p>
         </div>
         <div className="panel p-5">
           <div className="flex items-center gap-2"><ArrowDownRight className="text-sky-200" size={19} /><h2 className="font-semibold">Long-term accumulation</h2></div>
           <p className="muted mt-3 text-sm">Independent allocation targets, contribution tracking and average acquisition cost for XRP, XLM, HBAR and XDC.</p>
-          <p className="mt-5 text-xs text-slate-400">Status: portfolio data not connected</p>
+          <p className="mt-5 text-xs text-slate-400">Status: configure target weights after account setup</p>
         </div>
       </section>
 

@@ -1,18 +1,18 @@
+import { sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
-
-export const runtime = "nodejs";
-
-export async function GET() {
-  return NextResponse.json({
-    status: "ok",
-    application: "ai-trading-desk",
-    mode: process.env.APP_MODE ?? "paper",
-    liveExecutionEnabled: false,
-    integrations: {
-      database: Boolean(process.env.DATABASE_URL),
-      tradingViewWebhook: Boolean(process.env.TRADINGVIEW_WEBHOOK_SECRET),
-      aiProvider: Boolean(process.env.AI_GATEWAY_API_KEY && process.env.AI_MODEL)
-    },
-    timestamp: new Date().toISOString()
-  });
+import { getDb } from "@/lib/db/client";
+export const runtime="nodejs";
+export async function GET(){
+ let database:"connected"|"unavailable"="unavailable";
+ try{await getDb().execute(sql`select 1 as ok`);database="connected";}catch{}
+ const body={
+  status:database==="connected"?"ok":"degraded",application:"ai-trading-desk",mode:process.env.APP_MODE??"paper",
+  liveExecutionEnabled:process.env.LIVE_TRADING_ENABLED==="true",integrations:{
+   database,neonAuth:Boolean(process.env.NEON_AUTH_BASE_URL&&process.env.NEON_AUTH_COOKIE_SECRET),
+   tradingViewWebhook:Boolean(process.env.TRADINGVIEW_WEBHOOK_SECRET),
+   brainProvider:Boolean(process.env.BRAIN_PROVIDER&&process.env.BRAIN_PROVIDER!=="disabled"&&process.env.BRAIN_API_BASE_URL&&process.env.BRAIN_MODEL),
+   marketData:"Binance Spot public market-data endpoint (verified per symbol at request time)"
+  },timestamp:new Date().toISOString()
+ };
+ return NextResponse.json(body,{status:database==="connected"?200:503});
 }
