@@ -27,7 +27,8 @@ export async function POST(request:NextRequest){
  const [settingsRows,positions,latestCandles,signalCandles]=await Promise.all([
   db.select().from(riskSettings).where(eq(riskSettings.accountId,account.id)).limit(1),
   db.select().from(paperPositions).where(and(eq(paperPositions.accountId,account.id),eq(paperPositions.status,"open"))),
-  db.select().from(marketCandles).orderBy(desc(marketCandles.openTime)).limit(1000)
+  db.select().from(marketCandles).orderBy(desc(marketCandles.openTime)).limit(1000),
+  db.select().from(marketCandles).where(and(eq(marketCandles.symbol,signal.symbol),eq(marketCandles.timeframe,signalInterval),eq(marketCandles.isFinal,true))).orderBy(desc(marketCandles.openTime)).limit(1)
  ]);
  const settings=settingsRows[0];if(!settings)return NextResponse.json({error:"REFLEX risk settings are missing"},{status:409});
  const markBySymbol=new Map<string,number>();for(const c of latestCandles)if(!markBySymbol.has(c.symbol))markBySymbol.set(c.symbol,Number(c.close));
