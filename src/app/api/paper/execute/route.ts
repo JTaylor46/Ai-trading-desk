@@ -32,7 +32,9 @@ export async function POST(request:NextRequest){
  ]);
  const settings=settingsRows[0];if(!settings)return NextResponse.json({error:"REFLEX risk settings are missing"},{status:409});
  const markBySymbol=new Map<string,number>();for(const c of latestCandles)if(!markBySymbol.has(c.symbol))markBySymbol.set(c.symbol,Number(c.close));
- const signalBar=signalCandles[0],mark=signalBar?Number(signalBar.close):markBySymbol.get(signal.symbol);\n if(!mark||!Number.isFinite(mark)||!signalBar)return NextResponse.json({error:"No verified market price is stored for this asset and timeframe. Sync market candles first."},{status:409});\n if(Date.now()-signalBar.closeTime.getTime()>24*60*60*1000)return NextResponse.json({error:"Market price is stale. Refresh the market feed before paper execution."},{status:409});
+ const signalBar=signalCandles[0],mark=signalBar?Number(signalBar.close):markBySymbol.get(signal.symbol);
+ if(!mark||!Number.isFinite(mark)||!signalBar)return NextResponse.json({error:"No verified market price is stored for this asset and timeframe. Sync market candles first."},{status:409});
+ if(Date.now()-signalBar.closeTime.getTime()>24*60*60*1000)return NextResponse.json({error:"Market price is stale. Refresh the market feed before paper execution."},{status:409});
  const equity=Number(account.equity),entry=mark,stop=Number(signal.stopLoss),target=Number(signal.takeProfit1);
  const trade=validateTrade({direction:signal.direction as "LONG"|"SHORT",entry,stopLoss:stop,takeProfit1:target,riskBudget:equity*0.0025,equity,maxRiskPercent:0.25,minRewardRisk:1.5});
  const openExposure=positions.map(p=>({symbol:p.symbol,notional:Number(p.quantity)*(markBySymbol.get(p.symbol)??Number(p.averageEntry))}));
