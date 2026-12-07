@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { eq } from "drizzle-orm";
 import { NextRequest,NextResponse } from "next/server";
 import { requireSession } from "@/lib/auth/require-session";
 import { getDb } from "@/lib/db/client";
