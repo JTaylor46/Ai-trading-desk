@@ -41,7 +41,7 @@ export async function POST(request:NextRequest){
  });
  if(!trade.approved||!portfolio.approved){
   const reason=!trade.approved?trade.reason:portfolio.reason;
-  await db.insert(riskEvents).values({id:randomUUID(),accountId:account.id,eventType:"PAPER_ORDER_BLOCKED",severity:"blocked",reason,metrics:portfolio.metrics??{}});
+  await db.insert(riskEvents).values({id:randomUUID(),accountId:account.id,eventType:"PAPER_ORDER_BLOCKED",severity:"blocked",reason,metrics:("metrics" in portfolio)?portfolio.metrics:{}});
   return NextResponse.json({approved:false,reason,stage:!trade.approved?"trade_validation":"portfolio_reflex"},{status:409});
  }
  const slippageBps=5,feeBps=10,fill=signal.direction==="LONG"?entry*(1+slippageBps/10000):entry*(1-slippageBps/10000);
