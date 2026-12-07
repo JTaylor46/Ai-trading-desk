@@ -28,7 +28,7 @@ Primary focus: XRP, XLM, HBAR and XDC. BTC, ETH and SOL are supported as referen
 | Public sign-up | Disabled |
 | Neon database schema | Applied to the dedicated main branch; 16 tables |
 | Versioned/idempotent SQL migration files | Committed under drizzle/ |
-| TradingView signal persistence and delivery audit | Implemented; requires a valid webhook request to complete end-to-end verification |
+| TradingView signal persistence and delivery audit | Implemented; deployed synthetic POST, duplicate idempotency, persistent readback and cleanup verified; real TradingView alert still needs setup |
 | BRAIN structured decision contract and provider adapter | Implemented; provider key/model still need configuring |
 | REFLEX portfolio risk and kill switch | Implemented as deterministic validation |
 | Active paper order API | Implemented; requires a funded paper account and stored market candles |
