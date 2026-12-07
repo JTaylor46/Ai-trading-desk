@@ -22,14 +22,16 @@ export async function POST(request:NextRequest){
  if(!signal||signal.direction==="WAIT"||!signal.stopLoss||!signal.takeProfit1)return NextResponse.json({error:"Signal is not an executable directional setup"},{status:422});
  const existing=await db.select().from(paperOrders).where(eq(paperOrders.clientOrderId,`signal:${signal.id}:${account.id}`)).limit(1);
  if(existing.length)return NextResponse.json({accepted:true,duplicate:true,order:existing[0]});
- const [settingsRows,positions,latestCandles]=await Promise.all([
+ const intervalMap:Record<string,string>={"1":"1m","5":"5m","15":"15m","30":"30m","60":"1h","240":"4h","D":"1d","1D":"1d"};
+ const signalInterval=intervalMap[signal.timeframe]??signal.timeframe;
+ const [settingsRows,positions,latestCandles,signalCandles]=await Promise.all([
   db.select().from(riskSettings).where(eq(riskSettings.accountId,account.id)).limit(1),
   db.select().from(paperPositions).where(and(eq(paperPositions.accountId,account.id),eq(paperPositions.status,"open"))),
   db.select().from(marketCandles).orderBy(desc(marketCandles.openTime)).limit(1000)
  ]);
  const settings=settingsRows[0];if(!settings)return NextResponse.json({error:"REFLEX risk settings are missing"},{status:409});
  const markBySymbol=new Map<string,number>();for(const c of latestCandles)if(!markBySymbol.has(c.symbol))markBySymbol.set(c.symbol,Number(c.close));
- const mark=markBySymbol.get(signal.symbol);if(!mark||!Number.isFinite(mark))return NextResponse.json({error:"No verified market price is stored for this asset. Sync market candles first."},{status:409});
+ const signalBar=signalCandles[0],mark=signalBar?Number(signalBar.close):markBySymbol.get(signal.symbol);\n if(!mark||!Number.isFinite(mark)||!signalBar)return NextResponse.json({error:"No verified market price is stored for this asset and timeframe. Sync market candles first."},{status:409});\n if(Date.now()-signalBar.closeTime.getTime()>24*60*60*1000)return NextResponse.json({error:"Market price is stale. Refresh the market feed before paper execution."},{status:409});
  const equity=Number(account.equity),entry=mark,stop=Number(signal.stopLoss),target=Number(signal.takeProfit1);
  const trade=validateTrade({direction:signal.direction as "LONG"|"SHORT",entry,stopLoss:stop,takeProfit1:target,riskBudget:equity*0.0025,equity,maxRiskPercent:0.25,minRewardRisk:1.5});
  const openExposure=positions.map(p=>({symbol:p.symbol,notional:Number(p.quantity)*(markBySymbol.get(p.symbol)??Number(p.averageEntry))}));
