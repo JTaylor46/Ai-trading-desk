@@ -2,13 +2,14 @@
 import { FormEvent,useEffect,useState } from "react";
 type Account={id:string;name:string;workflow:string;mode:string;equity:string;enabled:boolean};
 type Status={message:string;error:boolean};
+type BacktestSummary={returnPct:number;maxDrawdownPct:number;winRate:number;profitFactor:number|null;candleCount:number;trades:unknown[]};
 const symbols=["XRP","XLM","HBAR","XDC","BTC","ETH","SOL"];
 const intervals=["15m","1h","4h","1d"];
 export function TradingControls(){
  const [accounts,setAccounts]=useState<Account[]>([]),[switchOn,setSwitchOn]=useState(false),[loading,setLoading]=useState(true);
  const [symbol,setSymbol]=useState("XRP"),[interval,setInterval]=useState("1h"),[syncBusy,setSyncBusy]=useState(false),[syncStatus,setSyncStatus]=useState<Status|null>(null);
  const [activeEquity,setActiveEquity]=useState(""),[accumulationEquity,setAccumulationEquity]=useState(""),[setupBusy,setSetupBusy]=useState(false),[setupStatus,setSetupStatus]=useState<Status|null>(null);
- const [btSymbol,setBtSymbol]=useState("XRP"),[btInterval,setBtInterval]=useState("1h"),[start,setStart]=useState(""),[end,setEnd]=useState(""),[initial,setInitial]=useState("10000"),[btBusy,setBtBusy]=useState(false),[btStatus,setBtStatus]=useState<Status|null>(null),[btResult,setBtResult]=useState<any>(null);
+ const [btSymbol,setBtSymbol]=useState("XRP"),[btInterval,setBtInterval]=useState("1h"),[start,setStart]=useState(""),[end,setEnd]=useState(""),[initial,setInitial]=useState("10000"),[btBusy,setBtBusy]=useState(false),[btStatus,setBtStatus]=useState<Status|null>(null),[btResult,setBtResult]=useState<BacktestSummary|null>(null);
  async function refresh(){
   setLoading(true);
   try{const [a,k]=await Promise.all([fetch("/api/portfolio/accounts"),fetch("/api/risk/kill-switch")]);if(a.ok){const j=await a.json();setAccounts(j.accounts??[]);}if(k.ok){const j=await k.json();setSwitchOn(Boolean(j.killSwitch?.enabled));}}
@@ -34,7 +35,7 @@ export function TradingControls(){
  }
  async function runBacktest(e:FormEvent<HTMLFormElement>){
   e.preventDefault();setBtBusy(true);setBtStatus(null);setBtResult(null);
-  try{const r=await fetch("/api/backtests",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({symbol:btSymbol,timeframe:btInterval,startTime:new Date(start+"T00:00:00Z").toISOString(),endTime:new Date(end+"T23:59:59Z").toISOString(),initialEquity:Number(initial)})});const j=await r.json();if(!r.ok)throw new Error(j.error??"Backtest failed");setBtResult(j.result);setBtStatus({message:`Completed ${j.result.candleCount} candles and ${j.result.trades.length} trades.`,error:false});}
+  try{const r=await fetch("/api/backtests",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({symbol:btSymbol,timeframe:btInterval,startTime:new Date(start+"T00:00:00Z").toISOString(),endTime:new Date(end+"T23:59:59Z").toISOString(),initialEquity:Number(initial)})});const j=await r.json();if(!r.ok)throw new Error(j.error??"Backtest failed");setBtResult(j.result as BacktestSummary);setBtStatus({message:`Completed ${j.result.candleCount} candles and ${j.result.trades.length} trades.`,error:false});}
   catch(e){setBtStatus({message:e instanceof Error?e.message:"Backtest failed",error:true});}
   finally{setBtBusy(false);}
  }
