@@ -21,7 +21,8 @@
     "react": "latest",
     "react-dom": "latest",
     "zod": "latest",
-    "dotenv": "latest"
+    "dotenv": "latest",
+    "@neon/auth": "latest"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "latest",
