@@ -72,7 +72,7 @@ Do not commit secrets, API keys, database URLs, portfolio data or webhook URLs.
 | GET /api/signals | Bearer token | Read-only signal feed |
 | GET /api/market/candles?symbol=XRP&interval=1h&limit=500 | Session | Verify source symbol and ingest closed candles |
 | POST /api/brain/evaluate | Session | Generate and persist an advisory structured decision |
-| POST /api/portfolio/bootstrap | Session | Create separate active and accumulation paper accounts |
+| GET /api/portfolio/accounts | Session | List the two paper ledgers and their balances |\n| POST /api/portfolio/bootstrap | Session | Create separate active and accumulation paper accounts |
 | POST /api/paper/execute | Session | Create a REFLEX-approved paper order from a stored signal |
 | POST /api/accumulation/plans | Session | Configure long-term allocation targets |
 | POST /api/accumulation/run | Session | Calculate contribution proposals; no automatic fill |
@@ -83,7 +83,7 @@ Do not commit secrets, API keys, database URLs, portfolio data or webhook URLs.
 
 Binance's market-data-only host exposes public REST market data without an API key: https://github.com/binance/binance-spot-api-docs/blob/master/faqs/market_data_only.md. The app checks exchangeInfo for each requested pair and accepts only symbols reported as TRADING. Pair availability can change; a missing pair is rejected rather than substituted. The endpoint excludes the still-open candle.
 
-The market route ingests at most 1,000 candles per request. Use startTime and endTime to page historical windows. Backtests run only on stored candles. The baseline strategy is a simple moving-average cross, not a validated profitable strategy. Results are simulations, not predictions. Fees and slippage are explicit parameters; liquidity, spread, market impact, survivorship bias and source gaps remain important limitations.
+The market route ingests at most 1,000 candles per request. Use startTime and endTime to page historical windows. Backtests run only on stored candles. The baseline strategy is a simple moving-average cross, not a validated profitable strategy. Open paper positions are marked to market when candle sync runs, and stop/target exits are simulated conservatively (stop first if both are touched). Results are simulations, not predictions. Fees and slippage are explicit parameters; liquidity, spread, market impact, survivorship bias and source gaps remain important limitations.
 
 ## Paper account setup
 
