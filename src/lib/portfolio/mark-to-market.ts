@@ -7,7 +7,7 @@ export type ClosedMarketBar={high:number;low:number;close:number;closeTime:Date}
 export async function refreshPaperPortfolio(symbol:string,bars:ClosedMarketBar[]) {
  if(!bars.length)return;
  const db=getDb(),accounts=await db.select().from(portfolioAccounts).where(eq(portfolioAccounts.enabled,true));
- const ordered=[...bars].sort((a,b)=>a.closeTime.getTime()-b.closeTime.getTime()),latest=ordered[ordered.length-1];
+ const ordered=[...bars].sort((a,b)=>a.closeTime.getTime()-b.closeTime.getTime());
  const today=new Date().toISOString().slice(0,10),slippageRate=5/10000,feeRate=10/10000;
  for(const account of accounts){
   const positions=await db.select().from(paperPositions).where(and(eq(paperPositions.accountId,account.id),eq(paperPositions.status,"open")));
