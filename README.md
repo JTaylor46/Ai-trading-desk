@@ -72,7 +72,8 @@ Do not commit secrets, API keys, database URLs, portfolio data or webhook URLs.
 | GET /api/signals | Bearer token | Read-only signal feed |
 | GET /api/market/candles?symbol=XRP&interval=1h&limit=500 | Session | Verify source symbol and ingest closed candles |
 | POST /api/brain/evaluate | Session | Generate and persist an advisory structured decision |
-| GET /api/portfolio/accounts | Session | List the two paper ledgers and their balances |\n| POST /api/portfolio/bootstrap | Session | Create separate active and accumulation paper accounts |
+| GET /api/portfolio/accounts | Session | List the two paper ledgers and their balances |
+| POST /api/portfolio/bootstrap | Session | Create separate active and accumulation paper accounts |
 | POST /api/paper/execute | Session | Create a REFLEX-approved paper order from a stored signal |
 | POST /api/accumulation/plans | Session | Configure long-term allocation targets |
 | POST /api/accumulation/run | Session | Calculate contribution proposals; no automatic fill |
